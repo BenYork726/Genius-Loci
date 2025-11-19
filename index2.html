@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genius Loci V0.1</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <!-- Leaflet CSS for interactive maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        body {
+            background-color: #979797;
+            background-image: url('BR exp. 2025.svg');
+            background-size: 100% 100%;
+            background-attachment: local, fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: monospace, sans-serif;
+            font-weight: bold;
+            color: #e0e0e0;
+            text-align: center;
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+
+        h1 {
+            background-color: rgba(74, 124, 44, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        h2 {
+            color: #e3e8e5;
+            font-size: 24px;
+            text-align: center;
+            font-style: italic;
+            border-bottom: 2px solid #a3c293;
+            background-color: rgba(45, 80, 22, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        p {
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 15px auto;
+        }
+
+        /* Mobile styles - applies when screen is 768px or smaller */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px;
+                padding: 15px;
+            }
+
+            h2 {
+                font-size: 18px;
+                padding: 8px;
+            }
+
+            p {
+                font-size: 14px;
+                padding: 10px;
+                margin: 10px auto;
+                max-width: 90%;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+
+        /* Extra small mobile - 480px or smaller */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 20px;
+                padding: 10px;
+            }
+
+            h2 {
+                font-size: 16px;
+            }
+
+            p {
+                font-size: 12px;
+                padding: 8px;
+            }
+        }
+
+        /* API Data Section */
+        #api-data {
+            background-color: rgba(45, 80, 22, 0.8);
+            padding: 20px;
+            margin: 30px auto;
+            border-radius: 10px;
+            max-width: 600px;
+            border: 2px solid #4a7c2c;
+        }
+
+        #api-data h2 {
+            margin-top: 0;
+        }
+
+        #data-content {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* Footer styles */
+        footer {
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #a3c293;
+            padding: 30px 20px;
+            margin-top: 50px;
+            border-top: 3px solid #4a7c2c;
+            width: 100%;
+        }
+
+        footer p {
+            margin: 5px auto;
+            font-size: 14px;
+        }
+
+        /* Biodiversity Map Section */
+        #biodiversity-section {
+            background-color: rgba(45, 80, 22, 0.8);
+            padding: 20px;
+            margin: 30px auto;
+            border-radius: 10px;
+            max-width: 800px;
+            border: 2px solid #4a7c2c;
+        }
+
+        #biodiversity-section h2 {
+            margin-top: 0;
+        }
+
+        #map {
+            height: 500px;
+            width: 100%;
+            border-radius: 8px;
+            border: 2px solid #4a7c2c;
+            margin-top: 15px;
+        }
+
+        #species-count {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #a3c293;
+        }
+
+        /* Species Filter Buttons */
+        #species-filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .filter-btn {
+            background-color: rgba(74, 124, 44, 0.6);
+            color: #e0e0e0;
+            border: 2px solid #4a7c2c;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: monospace, sans-serif;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background-color: rgba(74, 124, 44, 0.9);
+            transform: scale(1.05);
+        }
+
+        .filter-btn.active {
+            background-color: #4a7c2c;
+            border-color: #a3c293;
+            box-shadow: 0 0 10px rgba(163, 194, 147, 0.5);
+        }
+
+        /* Time Range Slider */
+        #time-slider-container {
+            margin: 15px auto;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        #year-slider {
+            width: 90%;
+            max-width: 500px;
+            margin: 10px auto;
+            display: block;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(74, 124, 44, 0.3);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        #year-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a7c2c;
+            cursor: pointer;
+            border: 2px solid #a3c293;
+        }
+
+        #year-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a7c2c;
+            cursor: pointer;
+            border: 2px solid #a3c293;
+        }
+
+        #year-slider:hover {
+            background: rgba(74, 124, 44, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to the jungle which is gone-and-yet-here</h1>
+    <h2>Genius Loci V0.1</h2>
+    <p>This is the first webpage of my IoT project</p>
+    <p>It aims to capture the echo of the ghosts of our sacred wild places</p>
+    <p>	ᛒᚱ studios </p>
+
+    <!-- API Data Display Section -->
+    <div id="api-data">
+        <h2>Live Data Feed</h2>
+        <p id="data-content">Loading...</p>
+    </div>
+
+    <!-- Biodiversity Map Section -->
+    <div id="biodiversity-section">
+        <h2>🦋 Local Biodiversity Map</h2>
+        <p>Species occurrences within 1km² of your location</p>
+
+        <!-- Filter Buttons -->
+        <div id="species-filters">
+            <button class="filter-btn active" data-filter="all">All Species</button>
+            <button class="filter-btn" data-filter="Aves">🔵 Birds</button>
+            <button class="filter-btn" data-filter="Mammalia">🔴 Mammals</button>
+            <button class="filter-btn" data-filter="Insecta">🟠 Insects</button>
+            <button class="filter-btn" data-filter="Plantae">🟢 Plants</button>
+            <button class="filter-btn" data-filter="other">⚪ Other</button>
+        </div>
+
+        <!-- Time Range Slider -->
+        <div id="time-slider-container">
+            <label for="year-slider" style="color: #e3e8e5; font-size: 14px;">
+                📅 Time Range: <span id="year-range-display">Loading...</span>
+            </label>
+            <input type="range" id="year-slider" min="1900" max="2025" value="1900" step="1">
+            <p style="font-size: 12px; color: #e3e8e5; margin-top: 5px;">
+                Showing observations from <span id="selected-year">1900</span> onwards
+            </p>
+        </div>
+
+        <div id="map"></div>
+        <p id="species-count">Initializing map...</p>
+    </div>
+
+    <footer>
+        <p>Genius Loci Project &copy; 2025</p>
+        <p>ᛒᚱ studios</p>
+        <p>Digital animism • IoT sensors • Re-enchantment</p>
+    </footer>
+
+    <!-- Leaflet JavaScript library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Load external script
+        const script = document.createElement('script');
+        script.src = 'script.js';
+        document.body.appendChild(script);
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+*.claude
+*genenv
+index.html
+log-slice1.jpg
+heartland-tree.jpg
+
+# ===== OS Files =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# ===== Editor/IDE Files =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+.atom/
+
+# ===== Node.js / JavaScript =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.pnpm-store/
+.eslintcache
+.parcel-cache/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+pip-log.txt
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===== Java =====
+*.class
+*.jar
+*.war
+*.ear
+target/
+.gradle/
+build/
+
+# ===== Ruby =====
+*.gem
+*.rbc
+.bundle/
+vendor/bundle/
+Gemfile.lock
+
+# ===== Go =====
+*.exe
+*.test
+*.prof
+go.sum
+
+# ===== Rust =====
+target/
+Cargo.lock
+**/*.rs.bk
+
+# ===== C/C++ =====
+*.o
+*.a
+*.out
+*.exe
+*.dll
+*.so
+*.dylib
+
+# ===== Build Outputs =====
+dist/
+build/
+out/
+*.log
+*.tmp
+*.temp
+
+# ===== Environment & Secrets =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+config.local.js
+secrets.json
+credentials.json
+
+# ===== Databases =====
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+
+# ===== Cache & Temp =====
+.cache/
+*.cache
+tmp/
+temp/
+*.bak
+*.backup
+*-old
+*-backup
+
+# ===== Testing =====
+coverage/
+.nyc_output/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Documentation =====
+site/
+.docusaurus/
+
+# ===== Misc =====
+*.diff
+*.patch
+*.orig
+*.rej
+.todo
+EOF
