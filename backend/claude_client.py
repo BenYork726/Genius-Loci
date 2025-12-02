@@ -12,7 +12,14 @@ class SpiritVoice:
     """Manages the Genius Loci's voice through Claude API"""
 
     def __init__(self):
-        self.client = Anthropic(api_key=Config.CLAUDE_API_KEY)
+        api_key = Config.CLAUDE_API_KEY
+        # Debug: Log key info (first 15 and last 4 chars only for security)
+        if api_key:
+            key_preview = f"{api_key[:15]}...{api_key[-4:]}" if len(api_key) > 19 else "KEY_TOO_SHORT"
+            print(f"DEBUG: Using API key: {key_preview} (length: {len(api_key)})")
+        else:
+            print("DEBUG: NO API KEY FOUND!")
+        self.client = Anthropic(api_key=api_key)
         self.model = "claude-sonnet-4-5-20250929"  # Latest Sonnet model
 
     def build_system_prompt(self, context: Dict) -> str:
