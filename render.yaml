@@ -1,0 +1,26 @@
+services:
+  # Web service (Flask backend + frontend)
+  - type: web
+    name: genius-loci
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: CLAUDE_API_KEY
+        sync: false  # You'll set this manually in Render dashboard
+      - key: SECRET_KEY
+        generateValue: true  # Render auto-generates secure key
+      - key: DEBUG
+        value: false
+      - key: MEMORY_DAYS
+        value: 7
+      - key: LOCATION_PRECISION
+        value: 3
+
+databases:
+  # PostgreSQL database
+  - name: genius-loci-db
+    databaseName: genius_loci
+    user: genius_loci_user
