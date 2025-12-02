@@ -6,6 +6,9 @@ from anthropic import Anthropic
 from typing import Dict, List, Optional
 from config import Config
 from datetime import datetime
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class SpiritVoice:
@@ -16,9 +19,9 @@ class SpiritVoice:
         # Debug: Log key info (first 15 and last 4 chars only for security)
         if api_key:
             key_preview = f"{api_key[:15]}...{api_key[-4:]}" if len(api_key) > 19 else "KEY_TOO_SHORT"
-            print(f"DEBUG: Using API key: {key_preview} (length: {len(api_key)})")
+            logger.info(f"DEBUG: Using API key: {key_preview} (length: {len(api_key)})")
         else:
-            print("DEBUG: NO API KEY FOUND!")
+            logger.error("DEBUG: NO API KEY FOUND!")
         self.client = Anthropic(api_key=api_key)
         self.model = "claude-sonnet-4-5-20250929"  # Latest Sonnet model
 
