@@ -196,15 +196,16 @@ class Database:
         """Get environmental readings from the last N days"""
         with self.get_connection() as conn:
             with conn.cursor() as cur:
+                # Use f-string for INTERVAL since PostgreSQL doesn't support parameter substitution there
                 cur.execute(
-                    """
+                    f"""
                     SELECT temperature, humidity, pressure, air_quality, timestamp
                     FROM environmental_readings
                     WHERE location_id = %s
-                    AND timestamp > NOW() - INTERVAL '%s days'
+                    AND timestamp > NOW() - INTERVAL '{days} days'
                     ORDER BY timestamp DESC
                     """,
-                    (location_id, days)
+                    (location_id,)
                 )
                 return cur.fetchall()
 
@@ -212,15 +213,16 @@ class Database:
         """Get biodiversity snapshots from the last N days"""
         with self.get_connection() as conn:
             with conn.cursor() as cur:
+                # Use f-string for INTERVAL since PostgreSQL doesn't support parameter substitution there
                 cur.execute(
-                    """
+                    f"""
                     SELECT species_data, species_count, dominant_class, timestamp
                     FROM biodiversity_snapshots
                     WHERE location_id = %s
-                    AND timestamp > NOW() - INTERVAL '%s days'
+                    AND timestamp > NOW() - INTERVAL '{days} days'
                     ORDER BY timestamp DESC
                     """,
-                    (location_id, days)
+                    (location_id,)
                 )
                 return cur.fetchall()
 

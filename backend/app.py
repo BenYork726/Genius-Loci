@@ -11,9 +11,13 @@ from datetime import datetime
 from config import Config
 from database import Database
 from claude_client import SpiritVoice
+from analytics import LocationAnalytics
 
 # Configure logging
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    level=logging.DEBUG,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 logger = logging.getLogger(__name__)
 
 # Initialize Flask app
@@ -121,17 +125,26 @@ def speak_with_spirit():
         species_list = biodiversity.get('species', [])
 
         logger.info(f"Spirit invocation at ({lat}, {lon}) with {len(species_list)} species")
+        logger.debug(f"Biodiversity payload: {biodiversity}")
 
         # Get or create location in database
         location_id = db.get_or_create_location(lat, lon)
+        logger.info(f"Using location_id: {location_id}")
 
         # Store environmental reading (if sensor data provided)
         if sensors:
-            db.store_environmental_reading(location_id, sensors)
+            env_id = db.store_environmental_reading(location_id, sensors)
+            logger.info(f"Stored environmental reading with id: {env_id}")
+        else:
+            logger.warning("No sensor data provided, skipping environmental reading")
 
         # Store biodiversity snapshot (if species data provided)
         if species_list:
-            db.store_biodiversity_snapshot(location_id, biodiversity)
+            bio_id = db.store_biodiversity_snapshot(location_id, biodiversity)
+            logger.info(f"✅ Stored biodiversity snapshot with id: {bio_id}, species_count: {len(species_list)}")
+        else:
+            logger.warning("⚠️ No species data provided - biodiversity snapshot NOT stored")
+            logger.debug(f"Biodiversity object was: {biodiversity}")
 
         # Retrieve recent history and calculate trends
         trends = db.calculate_environmental_trends(location_id, Config.MEMORY_DAYS)
@@ -194,16 +207,17 @@ def get_location_history(location_id):
 
         with db.get_connection() as conn:
             with conn.cursor() as cur:
+                # Use f-string for INTERVAL since PostgreSQL doesn't support parameter substitution there
                 cur.execute(
-                    """
+                    f"""
                     SELECT observation, timestamp, context_snapshot
                     FROM spirit_observations
                     WHERE location_id = %s
-                    AND timestamp > NOW() - INTERVAL '%s days'
+                    AND timestamp > NOW() - INTERVAL '{days} days'
                     ORDER BY timestamp DESC
                     LIMIT 50
                     """,
-                    (location_id, days)
+                    (location_id,)
                 )
                 observations = cur.fetchall()
 
@@ -216,6 +230,63 @@ def get_location_history(location_id):
     except Exception as e:
         logger.error(f"Error fetching history: {e}")
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/analytics/<int:location_id>', methods=['GET'])
+def get_analytics(location_id):
+    """
+    Get analytical summary for a location.
+
+    Query params:
+    - days: number of days to look back (default: 30)
+
+    Returns:
+    - Environmental statistics (mean, min, max, std)
+    - Time series data for charting
+    - Biodiversity summary
+    """
+    try:
+        days = request.args.get('days', 30, type=int)
+
+        # Limit to reasonable range
+        if days < 1:
+            days = 1
+        elif days > 365:
+            days = 365
+
+        logger.info(f"Analytics request for location {location_id}, days={days}")
+
+        # Create analytics instance
+        analytics = LocationAnalytics(db)
+
+        # Get environmental summary
+        env_summary = analytics.get_visit_summary(location_id, days)
+        logger.debug(f"Environmental summary: {env_summary.get('error', 'OK')}")
+
+        # Get biodiversity summary
+        bio_summary = analytics.get_biodiversity_summary(location_id, days)
+        logger.debug(f"Biodiversity summary: {bio_summary.get('error', 'OK')}")
+
+        if 'error' in bio_summary:
+            logger.warning(f"⚠️ Biodiversity query returned error for location {location_id}: {bio_summary['error']}")
+
+        # Combine results
+        response = {
+            'location_id': location_id,
+            'period_days': days,
+            'environmental': env_summary,
+            'biodiversity': bio_summary,
+            'generated_at': datetime.utcnow().isoformat()
+        }
+
+        return jsonify(response), 200
+
+    except Exception as e:
+        logger.error(f"Error generating analytics: {str(e)}", exc_info=True)
+        return jsonify({
+            'error': 'Failed to generate analytics',
+            'details': str(e)
+        }), 500
 
 
 @app.errorhandler(404)
@@ -234,5 +305,5 @@ def server_error(e):
 if __name__ == '__main__':
     # This block only runs for local development
     # Render will use gunicorn to run the app in production
-    port = int(os.getenv('PORT', 5000))
+    port = int(os.getenv('PORT', 5001))
     app.run(host='0.0.0.0', port=port, debug=Config.DEBUG)
