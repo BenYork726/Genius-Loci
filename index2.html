@@ -9,6 +9,10 @@
     <!-- Leaflet CSS for interactive maps -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+
     <style>
         body {
             background-color: #979797;
@@ -443,6 +447,169 @@
             50% { width: 70%; }
             100% { width: 100%; }
         }
+
+        /* ===== VIEW MODE TOGGLE ===== */
+        #view-mode-container {
+            background-color: rgba(45, 80, 22, 0.8);
+            padding: 20px;
+            margin: 30px auto;
+            border-radius: 10px;
+            max-width: 600px;
+            border: 2px solid #4a7c2c;
+        }
+
+        #view-mode-toggle {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .toggle-btn {
+            background-color: rgba(74, 124, 44, 0.6);
+            color: #e0e0e0;
+            border: 2px solid #4a7c2c;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: monospace, sans-serif;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background-color: rgba(74, 124, 44, 0.8);
+            transform: scale(1.05);
+        }
+
+        .toggle-btn.active {
+            background-color: #4a7c2c;
+            border-color: #a3c293;
+            box-shadow: 0 0 15px rgba(163, 194, 147, 0.5);
+        }
+
+        /* ===== ANALYTICS SECTION ===== */
+        #analytics-section {
+            background-color: rgba(45, 80, 22, 0.8);
+            padding: 20px;
+            margin: 30px auto;
+            border-radius: 10px;
+            max-width: 1000px;
+            border: 2px solid #4a7c2c;
+        }
+
+        #analytics-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        #analytics-controls label {
+            color: #e0e0e0;
+            font-weight: bold;
+        }
+
+        .analytics-select {
+            background-color: rgba(74, 124, 44, 0.6);
+            color: #e0e0e0;
+            border: 2px solid #4a7c2c;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: monospace, sans-serif;
+            font-size: 14px;
+        }
+
+        .chart-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #4a7c2c;
+        }
+
+        .chart-card h3 {
+            color: #a3c293;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        /* Statistics Table */
+        #statistics-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #e0e0e0;
+        }
+
+        #statistics-table th {
+            background-color: rgba(74, 124, 44, 0.6);
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #4a7c2c;
+        }
+
+        #statistics-table td {
+            padding: 10px 12px;
+            border: 1px solid rgba(74, 124, 44, 0.3);
+        }
+
+        #statistics-table tbody tr:hover {
+            background-color: rgba(74, 124, 44, 0.2);
+        }
+
+        /* Biodiversity Summary */
+        #biodiversity-summary {
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        #biodiversity-summary p {
+            background-color: transparent;
+            padding: 5px 0;
+            margin: 5px 0;
+        }
+
+        /* Loading State */
+        #analytics-loading {
+            text-align: center;
+            padding: 30px;
+            color: #a3c293;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            #view-mode-toggle {
+                flex-direction: column;
+            }
+
+            .toggle-btn {
+                width: 100%;
+            }
+
+            #analytics-section {
+                max-width: 95%;
+                padding: 15px;
+            }
+
+            #analytics-controls {
+                flex-direction: column;
+            }
+
+            .chart-card {
+                padding: 15px;
+            }
+
+            #statistics-table {
+                font-size: 12px;
+            }
+
+            #statistics-table th,
+            #statistics-table td {
+                padding: 6px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -523,6 +690,93 @@
         </div>
     </div>
 
+    <!-- View Mode Toggle -->
+    <div id="view-mode-container">
+        <div id="view-mode-toggle">
+            <button class="toggle-btn active" data-mode="artistic" id="artistic-toggle">
+                🌿 Artistic Mode
+            </button>
+            <button class="toggle-btn" data-mode="analytical" id="analytical-toggle">
+                📊 Analytical Mode
+            </button>
+        </div>
+    </div>
+
+    <!-- Analytics Section (hidden by default) -->
+    <div id="analytics-section" style="display: none;">
+        <h2>📊 Environmental Analytics</h2>
+        <p>Statistical analysis of environmental conditions at this location</p>
+
+        <!-- Time Range Selector -->
+        <div id="analytics-controls">
+            <label for="analytics-timerange">Time Range:</label>
+            <select id="analytics-timerange" class="analytics-select">
+                <option value="7">Last 7 Days</option>
+                <option value="30" selected>Last 30 Days</option>
+                <option value="90">Last 90 Days</option>
+            </select>
+
+            <button id="refresh-analytics-btn" class="ble-btn">
+                🔄 Refresh Data
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="analytics-loading" style="display: none;">
+            <p>Loading analytics...</p>
+            <div class="loading-bar active">
+                <div class="loading-bar-fill"></div>
+            </div>
+        </div>
+
+        <!-- Charts Container -->
+        <div id="analytics-content">
+
+            <!-- Environmental Time Series Chart -->
+            <div class="chart-card">
+                <h3>Environmental Trends Over Time</h3>
+                <canvas id="env-timeseries-chart"></canvas>
+            </div>
+
+            <!-- Air Quality Index vs WHO Guidelines Chart -->
+            <div class="chart-card">
+                <h3>Indoor Air Quality vs WHO Guidelines</h3>
+                <p style="font-size: 14px; color: #a3c293; margin-bottom: 10px;">
+                    Your readings compared to World Health Organization safe levels
+                </p>
+                <canvas id="iaq-chart"></canvas>
+            </div>
+
+            <!-- Statistics Table -->
+            <div class="chart-card">
+                <h3>Statistical Summary</h3>
+                <table id="statistics-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Mean</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                            <th>Std Dev</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statistics-table-body">
+                        <tr><td colspan="5">No data loaded yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Biodiversity Summary -->
+            <div class="chart-card">
+                <h3>Biodiversity Summary</h3>
+                <div id="biodiversity-summary">
+                    <p>Loading...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
     <!-- Spirit Communication Section -->
     <div id="spirit-section">
         <h2>🌿 Commune with the Spirit</h2>
@@ -563,6 +817,10 @@
         const spiritScript = document.createElement('script');
         spiritScript.src = 'spirit.js';
         document.body.appendChild(spiritScript);
+
+        const analyticsScript = document.createElement('script');
+        analyticsScript.src = 'analytics.js';
+        document.body.appendChild(analyticsScript);
     </script>
 
 </body>
