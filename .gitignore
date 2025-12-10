@@ -1,8 +1,23 @@
+# ===== Non-Deploy Files (moved to non-deploy/) =====
+non-deploy/
 *.claude
-*genenv
+*.env
+*genenv*
+*venv*
+
+
+
+# ===== Legacy/Unused Files =====
 index.html
-log-slice1.jpg
-heartland-tree.jpg
+LICENSE
+LICENSE.md
+
+# Debugging and testing scripts (development only)
+debug_biodiversity.py
+check_db.py
+inspect_db_direct.py
+test_analytics_api.py
+generate_env_data.py
 
 # ===== OS Files =====
 .DS_Store
